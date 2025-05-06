@@ -6,7 +6,7 @@ export const projectInfo = {
   name: 'TechGrow AI',
   industry: 'Artificial Intelligence',
   description: 'AI-powered business growth platform for SMEs',
-  logo: 'https://via.placeholder.com/150',
+  logo: 'https://placehold.co/150x150?text=TG',
   foundedYear: 2023,
   stage: 'Series A',
 };

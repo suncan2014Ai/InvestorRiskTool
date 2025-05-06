@@ -1,10 +1,14 @@
 import React, { useState } from 'react';
 import BentoCard from '../components/common/BentoCard';
 import ScoreDisplay from '../components/common/ScoreDisplay';
-import { aiScores, aiAnalysis, projectInfo } from '../data/mockData';
+import { useData } from '../context/DataContext';
 import { Brain, AlertTriangle, Lightbulb, ChevronDown, ChevronUp, Activity } from 'lucide-react';
 
 const AIRatingPage: React.FC = () => {
+  const { data } = useData();
+  const aiScores = data?.aiScores;
+  const aiAnalysis = data?.aiAnalysis;
+  const projectInfo = data?.projectInfo;
   const [activeSection, setActiveSection] = useState<string>('summary');
   const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({
     risks: false,
@@ -35,7 +39,7 @@ const AIRatingPage: React.FC = () => {
         <div>
           <h1 className="text-2xl font-semibold text-gray-900">AI Analysis Report</h1>
           <p className="text-sm text-gray-500">
-            Comprehensive AI-driven analysis for {projectInfo.name}
+            Comprehensive AI-driven analysis for {projectInfo?.name}
           </p>
         </div>
         <div className="flex gap-2">
@@ -52,7 +56,7 @@ const AIRatingPage: React.FC = () => {
             <Brain className="h-5 w-5 text-purple-600" />
             <h3 className="text-lg font-medium text-gray-900">Grok Score</h3>
           </div>
-          <ScoreDisplay score={aiScores.grok} size="lg" />
+          <ScoreDisplay score={aiScores?.grok} size="lg" />
         </BentoCard>
 
         <BentoCard className="flex flex-col items-center justify-center py-6">
@@ -60,7 +64,7 @@ const AIRatingPage: React.FC = () => {
             <Brain className="h-5 w-5 text-green-600" />
             <h3 className="text-lg font-medium text-gray-900">ChatGPT Score</h3>
           </div>
-          <ScoreDisplay score={aiScores.chatgpt} size="lg" />
+          <ScoreDisplay score={aiScores?.chatgpt} size="lg" />
         </BentoCard>
 
         <BentoCard className="flex flex-col items-center justify-center py-6">
@@ -68,7 +72,7 @@ const AIRatingPage: React.FC = () => {
             <Brain className="h-5 w-5 text-blue-600" />
             <h3 className="text-lg font-medium text-gray-900">Gemini Score</h3>
           </div>
-          <ScoreDisplay score={aiScores.gemini} size="lg" />
+          <ScoreDisplay score={aiScores?.gemini} size="lg" />
         </BentoCard>
       </div>
 
@@ -103,7 +107,7 @@ const AIRatingPage: React.FC = () => {
             {activeSection === 'summary' && (
               <div>
                 <h2 className="text-xl font-semibold text-gray-900 mb-4">Executive Summary</h2>
-                <p className="text-gray-700 mb-6">{aiAnalysis.summary}</p>
+                <p className="text-gray-700 mb-6">{aiAnalysis?.summary}</p>
                 
                 <div className="space-y-4">
                   {/* Risks section */}
@@ -126,7 +130,7 @@ const AIRatingPage: React.FC = () => {
                     {expandedSections.risks && (
                       <div className="p-4 border-t border-gray-200">
                         <ul className="space-y-2">
-                          {aiAnalysis.risks.map((risk, index) => (
+                          {aiAnalysis?.risks.map((risk, index) => (
                             <li key={index} className="flex items-start gap-2">
                               <span className="text-amber-500 mt-1">•</span>
                               <span className="text-gray-700">{risk}</span>
@@ -157,7 +161,7 @@ const AIRatingPage: React.FC = () => {
                     {expandedSections.opportunities && (
                       <div className="p-4 border-t border-gray-200">
                         <ul className="space-y-2">
-                          {aiAnalysis.opportunities.map((opportunity, index) => (
+                          {aiAnalysis?.opportunities.map((opportunity, index) => (
                             <li key={index} className="flex items-start gap-2">
                               <span className="text-blue-500 mt-1">•</span>
                               <span className="text-gray-700">{opportunity}</span>
@@ -188,7 +192,7 @@ const AIRatingPage: React.FC = () => {
                     {expandedSections.metrics && (
                       <div className="p-4 border-t border-gray-200">
                         <ul className="space-y-2">
-                          {aiAnalysis.recommendedMetrics.map((metric, index) => (
+                          {aiAnalysis?.recommendedMetrics.map((metric, index) => (
                             <li key={index} className="flex items-start gap-2">
                               <span className="text-purple-500 mt-1">•</span>
                               <span className="text-gray-700">{metric}</span>

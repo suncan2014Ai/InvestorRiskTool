@@ -6,9 +6,56 @@ import RiskTag from '../components/common/RiskTag';
 import ProgressBar from '../components/common/ProgressBar';
 import RadarChart from '../components/charts/RadarChart';
 import { Download, Users, ShoppingCart, Activity, RefreshCw } from 'lucide-react';
-import { projectInfo, aiScores, operationalMetrics, riskTags, investorSentiment } from '../data/mockData';
+import { useData } from '../context/DataContext';
+
+// 定义后备图片URLs
+const FALLBACK_IMAGES = [
+  'https://placehold.co/150x150?text=TG',   // 备选1: placehold.co
+  'https://dummyimage.com/150x150/cccccc/000000&text=TG', // 备选2: dummyimage.com
+  'data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22150%22%20height%3D%22150%22%20viewBox%3D%220%200%20150%20150%22%20preserveAspectRatio%3D%22none%22%3E%3Crect%20width%3D%22150%22%20height%3D%22150%22%20fill%3D%22%23CCCCCC%22%2F%3E%3Ctext%20x%3D%2275%22%20y%3D%2275%22%20font-family%3D%22Arial%2C%20sans-serif%22%20font-size%3D%2220%22%20font-weight%3D%22bold%22%20text-anchor%3D%22middle%22%20alignment-baseline%3D%22middle%22%20fill%3D%22%23333333%22%3ETG%3C%2Ftext%3E%3C%2Fsvg%3E' // 内联SVG作为最终备选
+];
 
 const StaticSnapshotPage: React.FC = () => {
+  const { loading, error, data } = useData();
+  
+  if (loading) {
+    return <div className="flex justify-center items-center h-64">
+      <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-700"></div>
+    </div>;
+  }
+  
+  if (error) {
+    return <div className="text-red-500 p-4 bg-red-50 rounded-md">
+      获取数据失败: {error}
+    </div>;
+  }
+  
+  const { projectInfo, aiScores, operationalMetrics, riskTags, investorSentiment } = data;
+
+  // 图片加载失败处理函数
+  const handleImageError = (e: React.SyntheticEvent<HTMLImageElement, Event>) => {
+    const imgElement = e.target as HTMLImageElement;
+    const currentSrc = imgElement.src;
+    
+    // 根据当前src确定下一个要尝试的图片
+    let nextFallbackIndex = 0;
+    
+    if (currentSrc.includes('via.placeholder.com')) {
+      nextFallbackIndex = 0; // 尝试第一个备选
+    } else if (currentSrc.includes('placehold.co')) {
+      nextFallbackIndex = 1; // 尝试第二个备选
+    } else if (currentSrc.includes('dummyimage.com')) {
+      nextFallbackIndex = 2; // 尝试最后的内联SVG
+    } else {
+      // 已经尝试过所有备选,不再触发新的onerror事件
+      imgElement.onerror = null;
+      return;
+    }
+    
+    console.log(`图片加载失败: ${currentSrc}, 尝试备选方案 ${nextFallbackIndex+1}`);
+    imgElement.src = FALLBACK_IMAGES[nextFallbackIndex];
+  };
+
   return (
     <div className="space-y-8">
       {/* Project header */}
@@ -19,9 +66,7 @@ const StaticSnapshotPage: React.FC = () => {
               src={projectInfo.logo}
               alt={projectInfo.name}
               className="w-full h-full object-cover"
-              onError={(e) => {
-                (e.target as HTMLImageElement).src = 'https://via.placeholder.com/150?text=TG';
-              }}
+              onError={handleImageError}
             />
           </div>
           <div>
@@ -213,7 +258,7 @@ const StaticSnapshotPage: React.FC = () => {
       <div className="mt-8 pt-4 border-t border-gray-200">
         <div className="flex flex-wrap justify-between items-center gap-4">
           <div className="flex items-center gap-2">
-            <span className="text-xs text-gray-500">Data source: API</span>
+            <span className="text-xs text-gray-500">Data source: MCP+AI API</span>
             <span className="bg-gray-100 text-gray-700 text-xs px-2 py-1 rounded-full">
               Updated: {new Date().toLocaleString()}
             </span>
