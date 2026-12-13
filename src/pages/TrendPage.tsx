@@ -3,7 +3,7 @@ import BentoCard from '../components/common/BentoCard';
 import TrendChart from '../components/charts/TrendChart';
 import MetricCard from '../components/common/MetricCard';
 import { trendData, projectInfo, aiAnalysis } from '../data/mockData';
-import { Calendar, ChevronDown, ChevronUp, TrendingDown, TrendingUp } from 'lucide-react';
+import { Brain, Calendar, ChevronDown, ChevronUp, TrendingDown, TrendingUp } from 'lucide-react';
 
 const TrendPage: React.FC = () => {
   const [timeFrame, setTimeFrame] = useState<string>('90d');
